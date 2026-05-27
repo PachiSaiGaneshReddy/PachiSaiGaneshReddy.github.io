@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SpringVault – Master Spring & Spring Boot</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0d0f14;
+  --surface:#13161e;
+  --surface2:#1a1e2a;
+  --border:#252a38;
+  --accent:#4ade80;
+  --accent2:#22c55e;
+  --accent-dim:#14532d;
+  --text:#e8eaf0;
+  --muted:#8892a4;
+  --code-bg:#0a0d12;
+  --sidebar-w:280px;
+  --header-h:62px;
+  --green-glow:rgba(74,222,128,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;line-height:1.7;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── Header ── */
+header{
+  position:fixed;top:0;left:0;right:0;height:var(--header-h);
+  background:rgba(13,15,20,0.85);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);z-index:100;
+  display:flex;align-items:center;padding:0 1.5rem;gap:1rem;
+}
+.logo{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:20px;height:20px;fill:var(--bg)}
+.logo-text{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--text);letter-spacing:.01em}
+.logo-text span{color:var(--accent)}
+.header-tagline{font-size:.75rem;color:var(--muted);margin-left:.2rem;display:none}
+@media(min-width:600px){.header-tagline{display:block}}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:.75rem}
+.search-box{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.4rem .8rem;cursor:pointer;transition:.2s}
+.search-box:hover{border-color:var(--accent)}
+.search-box svg{width:14px;height:14px;stroke:var(--muted)}
+.search-box span{font-size:.8rem;color:var(--muted)}
+.badge-pro{background:var(--accent-dim);color:var(--accent);font-size:.7rem;font-weight:600;padding:.2rem .55rem;border-radius:20px;border:1px solid var(--accent2)}
+.menu-toggle{display:none;background:none;border:none;cursor:pointer;padding:.3rem;color:var(--text)}
+@media(max-width:768px){.menu-toggle{display:block}}
+
+/* ── Layout ── */
+.app{display:flex;margin-top:var(--header-h);flex:1}
+
+/* ── Sidebar ── */
+aside{
+  width:var(--sidebar-w);min-width:var(--sidebar-w);
+  background:var(--surface);border-right:1px solid var(--border);
+  height:calc(100vh - var(--header-h));position:fixed;top:var(--header-h);left:0;
+  overflow-y:auto;z-index:50;transition:.3s;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+aside.closed{transform:translateX(-100%)}
+@media(max-width:768px){aside{transform:translateX(-100%)}aside.open{transform:translateX(0)}}
+
+.sidebar-section{padding:.75rem 0}
+.sidebar-section-title{
+  font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);padding:.35rem 1.2rem .2rem;
+}
+.sidebar-item{
+  display:flex;align-items:center;gap:.55rem;
+  padding:.42rem 1.2rem;font-size:.83rem;color:var(--muted);
+  cursor:pointer;border-left:2px solid transparent;transition:.15s;
+  text-decoration:none;
+}
+.sidebar-item:hover{color:var(--text);background:var(--surface2);border-left-color:var(--border)}
+.sidebar-item.active{color:var(--accent);background:rgba(74,222,128,0.06);border-left-color:var(--accent);font-weight:600}
+.sidebar-item svg{width:14px;height:14px;flex-shrink:0;stroke:currentColor}
+.tag-new{background:var(--accent-dim);color:var(--accent);font-size:.6rem;font-weight:700;padding:.1rem .4rem;border-radius:4px;margin-left:auto}
+.tag-adv{background:#1e1b30;color:#a78bfa;font-size:.6rem;font-weight:700;padding:.1rem .4rem;border-radius:4px;margin-left:auto}
+
+/* ── Main content ── */
+main{margin-left:var(--sidebar-w);flex:1;min-height:calc(100vh - var(--header-h));padding:2.5rem 2rem 4rem;max-width:900px}
+@media(max-width:768px){main{margin-left:0;padding:1.5rem 1rem 3rem}}
+
+/* ── Page sections ── */
+.page{display:none}
+.page.active{display:block}
+
+/* ── Hero section ── */
+.hero{
+  background:linear-gradient(135deg,var(--surface2) 0%,var(--surface) 100%);
+  border:1px solid var(--border);border-radius:16px;padding:2.5rem 2rem;
+  margin-bottom:2rem;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;
+  background:var(--green-glow);border-radius:50%;filter:blur(60px);pointer-events:none;
+}
+.hero-chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--accent-dim);color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .75rem;border-radius:20px;border:1px solid var(--accent2);margin-bottom:1rem}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.2;margin-bottom:.8rem}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero p{color:var(--muted);font-size:.92rem;max-width:560px;margin-bottom:1.5rem}
+.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#000;font-weight:700;font-size:.82rem;padding:.6rem 1.4rem;border-radius:8px;cursor:pointer;border:none;letter-spacing:.02em;transition:.2s}
+.btn-primary:hover{background:var(--accent2)}
+.btn-outline{background:transparent;color:var(--text);font-weight:600;font-size:.82rem;padding:.6rem 1.4rem;border-radius:8px;cursor:pointer;border:1px solid var(--border);letter-spacing:.02em;transition:.2s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.hero-stats{display:flex;gap:2rem;margin-top:1.8rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.stat-item{display:flex;flex-direction:column;gap:.2rem}
+.stat-num{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--accent)}
+.stat-label{font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+
+/* ── Progress bar ── */
+.progress-bar{background:var(--border);border-radius:100px;height:4px;margin:1.5rem 0 2rem;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:100px;width:0%;transition:width .6s ease}
+
+/* ── Content card ── */
+.content-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.75rem 1.75rem;margin-bottom:1.5rem}
+.content-card h2{font-family:'DM Serif Display',serif;font-size:1.45rem;margin-bottom:.8rem;color:var(--text)}
+.content-card h3{font-size:1rem;font-weight:700;margin:1.4rem 0 .5rem;color:var(--text)}
+.content-card p{color:#b4bac8;margin-bottom:.8rem;font-size:.9rem;line-height:1.75}
+.content-card ul,
+.content-card ol{padding-left:1.4rem;color:#b4bac8;font-size:.9rem;margin-bottom:.8rem}
+.content-card li{margin-bottom:.3rem}
+
+/* ── Code block ── */
+.code-block{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;margin:1rem 0;overflow:hidden}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:.5rem 1rem;border-bottom:1px solid var(--border);background:var(--surface)}
+.code-lang{font-size:.7rem;font-weight:700;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.code-copy{background:none;border:1px solid var(--border);color:var(--muted);font-size:.7rem;padding:.2rem .6rem;border-radius:5px;cursor:pointer;transition:.15s;font-family:inherit}
+.code-copy:hover{border-color:var(--accent);color:var(--accent)}
+.code-block pre{padding:1.1rem 1.1rem;overflow-x:auto;font-family:'DM Mono',monospace;font-size:.8rem;line-height:1.7;color:#cdd6f4}
+.code-block pre .kw{color:#89b4fa}
+.code-block pre .str{color:#a6e3a1}
+.code-block pre .cmt{color:#6c7086;font-style:italic}
+.code-block pre .ann{color:#fab387}
+.code-block pre .cls{color:#f9e2af}
+.code-block pre .num{color:#b5eead}
+
+/* ── Info boxes ── */
+.info-box{border-radius:8px;padding:1rem 1.1rem;margin:1rem 0;font-size:.88rem;border-left:3px solid}
+.info-box.note{background:rgba(74,222,128,0.06);border-color:var(--accent);color:#9de8b0}
+.info-box.warning{background:rgba(251,191,36,0.06);border-color:#fbbf24;color:#fcd34d}
+.info-box.tip{background:rgba(139,92,246,0.06);border-color:#8b5cf6;color:#c4b5fd}
+.info-box strong{display:block;font-weight:700;margin-bottom:.2rem;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+
+/* ── Topic cards grid ── */
+.topics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin:1.2rem 0}
+.topic-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.1rem;cursor:pointer;transition:.2s;text-decoration:none;display:block}
+.topic-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.topic-icon{font-size:1.4rem;margin-bottom:.5rem}
+.topic-title{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:.3rem}
+.topic-desc{font-size:.75rem;color:var(--muted)}
+.topic-badge{display:inline-block;font-size:.62rem;font-weight:700;padding:.15rem .45rem;border-radius:4px;margin-top:.5rem}
+.topic-badge.basics{background:#0f2318;color:#4ade80}
+.topic-badge.intermediate{background:#1e1b30;color:#a78bfa}
+.topic-badge.advanced{background:#1f1010;color:#f87171}
+.topic-badge.boot{background:#0f1a2e;color:#60a5fa}
+
+/* ── Table of contents ── */
+.toc{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.5rem}
+.toc-title{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem}
+.toc a{display:block;font-size:.82rem;color:var(--muted);text-decoration:none;padding:.2rem 0;border-bottom:1px solid transparent;transition:.15s}
+.toc a:hover{color:var(--accent)}
+.toc a.sub{padding-left:1rem;font-size:.78rem}
+
+/* ── Breadcrumb ── */
+.breadcrumb{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--muted);margin-bottom:1.2rem}
+.breadcrumb span{color:var(--border)}
+
+/* ── Nav footer ── */
+.page-nav{display:flex;justify-content:space-between;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border);gap:1rem}
+.page-nav-btn{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;cursor:pointer;font-size:.8rem;color:var(--muted);transition:.2s;text-align:left;flex:1;max-width:220px}
+.page-nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.page-nav-btn .nav-dir{font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.2rem}
+.page-nav-btn .nav-title{font-weight:600;color:var(--text)}
+.page-nav-btn:hover .nav-title{color:var(--accent)}
+
+/* ── Overlay for mobile ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
+@media(max-width:768px){.overlay.show{display:block}}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+
+/* ── highlight ── */
+::selection{background:var(--accent-dim);color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#" onclick="showPage('home')">
+    <div class="logo-icon">
+      <svg viewBox="0 0 20 20"><path d="M10 2C5.58 2 2 5.58 2 10s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 3a5 5 0 1 1 0 10A5 5 0 0 1 10 5zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+    </div>
+    <span class="logo-text">Spring<span>Vault</span></span>
+  </a>
+  <span class="header-tagline">Your complete Spring ecosystem guide</span>
+  <div class="header-right">
+    <div class="search-box" onclick="alert('Search coming soon!')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span>Search topics…</span>
+    </div>
+    <span class="badge-pro">Free</span>
+    <button class="menu-toggle" onclick="toggleSidebar()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Getting Started</div>
+    <a class="sidebar-item active" onclick="showPage('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Home
+    </a>
+    <a class="sidebar-item" onclick="showPage('intro')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      What is Spring?
+    </a>
+    <a class="sidebar-item" onclick="showPage('setup')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 0-14.14 0M4.93 19.07a10 10 0 0 0 14.14 0"/></svg>
+      Environment Setup
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Spring Core</div>
+    <a class="sidebar-item" onclick="showPage('ioc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      IoC Container
+    </a>
+    <a class="sidebar-item" onclick="showPage('di')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Dependency Injection
+    </a>
+    <a class="sidebar-item" onclick="showPage('beans')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Spring Beans
+    </a>
+    <a class="sidebar-item" onclick="showPage('aop')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      AOP – Aspect Oriented
+    </a>
+    <a class="sidebar-item" onclick="showPage('context')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Application Context
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Spring MVC</div>
+    <a class="sidebar-item" onclick="showPage('mvc-intro')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      MVC Architecture
+    </a>
+    <a class="sidebar-item" onclick="showPage('controllers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      Controllers & Routing
+    </a>
+    <a class="sidebar-item" onclick="showPage('rest')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+      REST APIs <span class="tag-new">KEY</span>
+    </a>
+    <a class="sidebar-item" onclick="showPage('validation')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      Validation & Binding
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Spring Data</div>
+    <a class="sidebar-item" onclick="showPage('jdbc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      Spring JDBC
+    </a>
+    <a class="sidebar-item" onclick="showPage('jpa')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      Spring Data JPA <span class="tag-adv">ADV</span>
+    </a>
+    <a class="sidebar-item" onclick="showPage('tx')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Transactions
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Spring Security</div>
+    <a class="sidebar-item" onclick="showPage('security')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Security Basics
+    </a>
+    <a class="sidebar-item" onclick="showPage('jwt')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      JWT Authentication <span class="tag-adv">ADV</span>
+    </a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Spring Boot</div>
+    <a class="sidebar-item" onclick="showPage('boot-intro')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Boot Introduction
+    </a>
+    <a class="sidebar-item" onclick="showPage('autoconfigure')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 0-14.14 0M4.93 19.07a10 10 0 0 0 14.14 0M17.66 17.66a10 10 0 0 0 0-11.32M6.34 6.34a10 10 0 0 0 0 11.32"/></svg>
+      Auto-Configuration
+    </a>
+    <a class="sidebar-item" onclick="showPage('boot-rest')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/></svg>
+      Building REST Apps
+    </a>
+    <a class="sidebar-item" onclick="showPage('actuator')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Actuator & Monitoring <span class="tag-new">KEY</span>
+    </a>
+    <a class="sidebar-item" onclick="showPage('microservices')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+      Microservices <span class="tag-adv">ADV</span>
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main-content">
+
+  <!-- ═══ HOME PAGE ═══ -->
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-chip">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+        Complete Spring Ecosystem
+      </div>
+      <h1>Learn Spring<br/><em>from zero to hero</em></h1>
+      <p>Master the entire Spring framework — from core IoC principles to building production-ready microservices with Spring Boot. Clear explanations, real code, zero fluff.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('intro')">Start Learning →</button>
+        <button class="btn-outline" onclick="showPage('boot-intro')">Jump to Spring Boot</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num">18+</div><div class="stat-label">Topics Covered</div></div>
+        <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Code Examples</div></div>
+        <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Original Content</div></div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h2>What you'll learn</h2>
+      <p>SpringVault is structured as a progressive learning path — each module builds on the last. Whether you're a Java developer stepping into enterprise development or someone who wants to understand Spring Boot deeply, this is your guide.</p>
+    </div>
+
+    <div class="topics-grid">
+      <a class="topic-card" onclick="showPage('ioc')">
+        <div class="topic-icon">⚙️</div>
+        <div class="topic-title">IoC & DI</div>
+        <div class="topic-desc">Inversion of Control and Dependency Injection fundamentals</div>
+        <span class="topic-badge basics">Basics</span>
+      </a>
+      <a class="topic-card" onclick="showPage('beans')">
+        <div class="topic-icon">🫘</div>
+        <div class="topic-title">Spring Beans</div>
+        <div class="topic-desc">Bean lifecycle, scopes, and configuration styles</div>
+        <span class="topic-badge basics">Basics</span>
+      </a>
+      <a class="topic-card" onclick="showPage('aop')">
+        <div class="topic-icon">🔀</div>
+        <div class="topic-title">AOP</div>
+        <div class="topic-desc">Cross-cutting concerns with aspects and pointcuts</div>
+        <span class="topic-badge intermediate">Intermediate</span>
+      </a>
+      <a class="topic-card" onclick="showPage('mvc-intro')">
+        <div class="topic-icon">🌐</div>
+        <div class="topic-title">Spring MVC</div>
+        <div class="topic-desc">Web layer, controllers, and view resolution</div>
+        <span class="topic-badge intermediate">Intermediate</span>
+      </a>
+      <a class="topic-card" onclick="showPage('rest')">
+        <div class="topic-icon">📡</div>
+        <div class="topic-title">REST APIs</div>
+        <div class="topic-desc">Build RESTful services with full HTTP support</div>
+        <span class="topic-badge intermediate">Intermediate</span>
+      </a>
+      <a class="topic-card" onclick="showPage('jpa')">
+        <div class="topic-icon">🗄️</div>
+        <div class="topic-title">Spring Data JPA</div>
+        <div class="topic-desc">Repositories, JPQL queries, and entity management</div>
+        <span class="topic-badge advanced">Advanced</span>
+      </a>
+      <a class="topic-card" onclick="showPage('security')">
+        <div class="topic-icon">🔐</div>
+        <div class="topic-title">Spring Security</div>
+        <div class="topic-desc">Authentication, authorization, and JWT</div>
+        <span class="topic-badge advanced">Advanced</span>
+      </a>
+      <a class="topic-card" onclick="showPage('boot-intro')">
+        <div class="topic-icon">⚡</div>
+        <div class="topic-title">Spring Boot</div>
+        <div class="topic-desc">Auto-configuration, starters, and production apps</div>
+        <span class="topic-badge boot">Spring Boot</span>
+      </a>
+      <a class="topic-card" onclick="showPage('microservices')">
+        <div class="topic-icon">🏗️</div>
+        <div class="topic-title">Microservices</div>
+        <div class="topic-desc">Service discovery, API gateways, and resilience</div>
+        <span class="topic-badge boot">Spring Boot</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ═══ WHAT IS SPRING ═══ -->
+  <div id="page-intro" class="page">
+    <div class="breadcrumb">Home <span>›</span> Getting Started <span>›</span> What is Spring?</div>
+    <div class="content-card">
+      <h2>What is the Spring Framework?</h2>
+      <p>Spring is an open-source application framework for Java that was built to simplify enterprise software development. Before Spring existed, building a Java enterprise application meant writing enormous amounts of boilerplate code, wrestling with complex EJB (Enterprise JavaBeans) configurations, and handling object creation and dependencies entirely by hand.</p>
+      <p>Rod Johnson introduced Spring in 2002 with a simple idea: <strong>your application objects should not be responsible for finding or creating the things they depend on</strong>. A framework should handle that plumbing so you can focus on your actual business logic.</p>
+
+      <h3>The Core Philosophy</h3>
+      <p>Spring is built around two fundamental principles:</p>
+      <ul>
+        <li><strong>Inversion of Control (IoC):</strong> Instead of your code controlling the creation and wiring of objects, the Spring container takes that responsibility away from you and "inverts" the control flow.</li>
+        <li><strong>Dependency Injection (DI):</strong> Objects receive their dependencies from outside rather than creating them internally. This makes code testable, modular, and loosely coupled.</li>
+      </ul>
+
+      <h3>Why Spring Became the Industry Standard</h3>
+      <p>Spring didn't just simplify Java development — it revolutionized it. Here's why development teams worldwide choose Spring:</p>
+      <ul>
+        <li>It works with plain Java objects (POJOs), so your business logic stays clean</li>
+        <li>It integrates with virtually every Java technology — JDBC, JPA, messaging, caching, security</li>
+        <li>Its modular design means you only pull in what you need</li>
+        <li>Spring Boot eliminated the last remaining friction: configuration</li>
+        <li>A massive ecosystem and active community ensures long-term support</li>
+      </ul>
+
+      <div class="info-box note">
+        <strong>💡 Key Insight</strong>
+        Spring does not replace Java EE — it provides a practical, productive layer on top of it. Modern Spring applications can run in a simple servlet container (like Tomcat) without needing a full application server.
+      </div>
+
+      <h3>The Spring Ecosystem at a Glance</h3>
+      <p>Spring is not one library — it's a family of projects. The most commonly used ones are:</p>
+      <ul>
+        <li><strong>Spring Core:</strong> The IoC container, DI, and bean lifecycle management</li>
+        <li><strong>Spring MVC:</strong> Web layer for building web apps and REST services</li>
+        <li><strong>Spring Data:</strong> Simplified database access and repository abstractions</li>
+        <li><strong>Spring Security:</strong> Comprehensive authentication and authorization</li>
+        <li><strong>Spring Boot:</strong> Opinionated auto-configuration for rapid application development</li>
+        <li><strong>Spring Cloud:</strong> Microservice patterns for distributed systems</li>
+      </ul>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('home')"><span class="nav-dir">← Previous</span><span class="nav-title">Home</span></button>
+      <button class="page-nav-btn" onclick="showPage('setup')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Environment Setup</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ SETUP ═══ -->
+  <div id="page-setup" class="page">
+    <div class="breadcrumb">Home <span>›</span> Getting Started <span>›</span> Environment Setup</div>
+    <div class="content-card">
+      <h2>Setting Up Your Development Environment</h2>
+      <p>Before writing any Spring code, you need a properly configured Java development environment. This guide walks through everything from JDK installation to creating your first Spring project.</p>
+
+      <h3>Step 1 — Install Java (JDK 17 or 21)</h3>
+      <p>Spring Framework 6.x and Spring Boot 3.x require Java 17 as a minimum. Download and install the JDK from a distribution of your choice:</p>
+      <ul>
+        <li><strong>Eclipse Temurin (recommended):</strong> adoptium.net — free, open-source, widely used</li>
+        <li><strong>Amazon Corretto:</strong> aws.amazon.com/corretto — excellent for AWS deployments</li>
+        <li><strong>Oracle JDK:</strong> oracle.com — official distribution</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="cmt"># Verify your Java installation</span>
+java -version
+<span class="cmt"># Expected output:</span>
+<span class="cmt"># openjdk version "17.0.x" ...</span>
+
+javac -version
+<span class="cmt"># Expected output:</span>
+<span class="cmt"># javac 17.0.x</span></pre>
+      </div>
+
+      <h3>Step 2 — Install a Build Tool</h3>
+      <p>Spring projects use either Maven or Gradle to manage dependencies and build the project. Most teams use Maven due to its wider adoption in enterprise settings.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">xml – pom.xml (Maven)</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">&lt;project&gt;</span>
+  <span class="kw">&lt;modelVersion&gt;</span>4.0.0<span class="kw">&lt;/modelVersion&gt;</span>
+  <span class="kw">&lt;groupId&gt;</span>com.example<span class="kw">&lt;/groupId&gt;</span>
+  <span class="kw">&lt;artifactId&gt;</span>my-spring-app<span class="kw">&lt;/artifactId&gt;</span>
+  <span class="kw">&lt;version&gt;</span>1.0.0<span class="kw">&lt;/version&gt;</span>
+
+  <span class="kw">&lt;dependencies&gt;</span>
+    <span class="kw">&lt;dependency&gt;</span>
+      <span class="kw">&lt;groupId&gt;</span>org.springframework<span class="kw">&lt;/groupId&gt;</span>
+      <span class="kw">&lt;artifactId&gt;</span>spring-context<span class="kw">&lt;/artifactId&gt;</span>
+      <span class="kw">&lt;version&gt;</span>6.1.0<span class="kw">&lt;/version&gt;</span>
+    <span class="kw">&lt;/dependency&gt;</span>
+  <span class="kw">&lt;/dependencies&gt;</span>
+<span class="kw">&lt;/project&gt;</span></pre>
+      </div>
+
+      <h3>Step 3 — Choose Your IDE</h3>
+      <p>Any Java IDE works, but these two provide the best Spring support:</p>
+      <ul>
+        <li><strong>IntelliJ IDEA (Ultimate):</strong> The gold standard for Spring development. The Ultimate edition has deep Spring integration — code navigation, bean graph visualization, endpoint listing, and more.</li>
+        <li><strong>Spring Tools 4 (Eclipse-based):</strong> The official Eclipse plugin from VMware, completely free. Excellent for XML configuration and Spring Boot projects.</li>
+      </ul>
+
+      <div class="info-box tip">
+        <strong>🚀 Fastest Way to Start</strong>
+        Use <strong>start.spring.io</strong> — Spring Initializr. It's a web tool that generates a complete Spring Boot project skeleton in seconds. Just select your dependencies, download the ZIP, and open it in your IDE.
+      </div>
+
+      <h3>Step 4 — Create Your First Project via Spring Initializr</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash – using curl</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="cmt"># Download a new Spring Boot project</span>
+curl https://start.spring.io/starter.zip \
+  -d type=maven-project \
+  -d language=java \
+  -d bootVersion=3.2.0 \
+  -d baseDir=my-app \
+  -d groupId=com.example \
+  -d artifactId=my-app \
+  -d dependencies=web,data-jpa,h2 \
+  -o my-app.zip
+
+<span class="cmt"># Unzip and navigate</span>
+unzip my-app.zip && cd my-app
+
+<span class="cmt"># Build and run</span>
+./mvnw spring-boot:run</pre>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('intro')"><span class="nav-dir">← Previous</span><span class="nav-title">What is Spring?</span></button>
+      <button class="page-nav-btn" onclick="showPage('ioc')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">IoC Container</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ IOC ═══ -->
+  <div id="page-ioc" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Core <span>›</span> IoC Container</div>
+    <div class="content-card">
+      <h2>Inversion of Control — The Heart of Spring</h2>
+      <p>Inversion of Control (IoC) is the foundational concept behind Spring. To truly understand it, let's contrast it with the traditional approach to object management in Java.</p>
+
+      <h3>Traditional Object Management (Without IoC)</h3>
+      <p>In traditional Java code, a class that needs a collaborator object is responsible for creating it:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java – tight coupling (bad)</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">public class</span> <span class="cls">OrderService</span> {
+
+    <span class="cmt">// OrderService creates its own dependency — tightly coupled</span>
+    <span class="kw">private</span> <span class="cls">PaymentGateway</span> gateway = <span class="kw">new</span> <span class="cls">StripeGateway</span>();
+
+    <span class="kw">public void</span> placeOrder(<span class="cls">Order</span> order) {
+        gateway.charge(order.getTotal());
+    }
+}</pre>
+      </div>
+      <p>The problem: <code>OrderService</code> is now glued to <code>StripeGateway</code>. If you want to switch to a different payment provider, or write a unit test with a fake gateway, you have to change <code>OrderService</code> itself. This creates fragile, hard-to-test code.</p>
+
+      <h3>With IoC — The Container Takes Control</h3>
+      <p>Spring's IoC container inverts this. Instead of the class creating its dependencies, the container creates and injects them:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java – IoC (good)</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderService</span> {
+
+    <span class="cmt">// Spring injects this — OrderService doesn't know HOW it's created</span>
+    <span class="kw">private final</span> <span class="cls">PaymentGateway</span> gateway;
+
+    <span class="kw">public</span> <span class="cls">OrderService</span>(<span class="cls">PaymentGateway</span> gateway) {
+        <span class="kw">this</span>.gateway = gateway;
+    }
+
+    <span class="kw">public void</span> placeOrder(<span class="cls">Order</span> order) {
+        gateway.charge(order.getTotal());
+    }
+}</pre>
+      </div>
+
+      <h3>How the IoC Container Works</h3>
+      <p>The Spring IoC container is represented by the <code>ApplicationContext</code> interface. At startup, Spring:</p>
+      <ol>
+        <li>Scans your classes for Spring-managed components (annotations or XML config)</li>
+        <li>Reads the metadata and understands which classes depend on which others</li>
+        <li>Creates all required objects (beans) in the right order</li>
+        <li>Wires them together by injecting dependencies</li>
+        <li>Manages their lifecycle — initialization callbacks, destruction, and scope</li>
+      </ol>
+
+      <div class="info-box note">
+        <strong>💡 The Hollywood Principle</strong>
+        IoC is often described as the "Hollywood Principle": <em>Don't call us, we'll call you.</em> Your code defines what it needs; Spring calls your constructors and sets up the object graph for you.
+      </div>
+
+      <h3>Creating and Using the Container</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Configuration</span>
+<span class="ann">@ComponentScan</span>(<span class="str">"com.example"</span>)
+<span class="kw">public class</span> <span class="cls">AppConfig</span> { }
+
+<span class="kw">public class</span> <span class="cls">Main</span> {
+    <span class="kw">public static void</span> main(<span class="cls">String</span>[] args) {
+        <span class="cmt">// Boot the IoC container</span>
+        <span class="cls">ApplicationContext</span> ctx =
+            <span class="kw">new</span> <span class="cls">AnnotationConfigApplicationContext</span>(<span class="cls">AppConfig</span>.<span class="kw">class</span>);
+
+        <span class="cmt">// Retrieve a fully wired bean from the container</span>
+        <span class="cls">OrderService</span> svc = ctx.getBean(<span class="cls">OrderService</span>.<span class="kw">class</span>);
+        svc.placeOrder(order);
+    }
+}</pre>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('setup')"><span class="nav-dir">← Previous</span><span class="nav-title">Environment Setup</span></button>
+      <button class="page-nav-btn" onclick="showPage('di')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Dependency Injection</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ DI ═══ -->
+  <div id="page-di" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Core <span>›</span> Dependency Injection</div>
+    <div class="content-card">
+      <h2>Dependency Injection in Spring</h2>
+      <p>Dependency Injection (DI) is the mechanism through which Spring's IoC container supplies objects with the collaborators they need. Spring supports three injection styles — each with its own strengths and appropriate use cases.</p>
+
+      <h3>1. Constructor Injection (Recommended)</h3>
+      <p>Dependencies are passed through the class constructor. This is the officially recommended approach because it makes dependencies explicit and ensures the object is always fully initialized.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">UserService</span> {
+
+    <span class="kw">private final</span> <span class="cls">UserRepository</span> userRepo;
+    <span class="kw">private final</span> <span class="cls">EmailService</span> emailService;
+
+    <span class="cmt">// @Autowired optional when there's only one constructor (Spring 4.3+)</span>
+    <span class="kw">public</span> <span class="cls">UserService</span>(<span class="cls">UserRepository</span> userRepo, <span class="cls">EmailService</span> emailService) {
+        <span class="kw">this</span>.userRepo = userRepo;
+        <span class="kw">this</span>.emailService = emailService;
+    }
+
+    <span class="kw">public void</span> registerUser(<span class="cls">User</span> user) {
+        userRepo.save(user);
+        emailService.sendWelcome(user.getEmail());
+    }
+}</pre>
+      </div>
+
+      <div class="info-box note">
+        <strong>✅ Why Constructor Injection Wins</strong>
+        Fields are <code>final</code>, so the object is immutable after construction. Dependencies are visible in the constructor signature. Unit testing is easy — just call <code>new UserService(mockRepo, mockEmail)</code>.
+      </div>
+
+      <h3>2. Setter Injection</h3>
+      <p>Spring calls setter methods to inject optional or reconfigurable dependencies. Use this for dependencies that are not always required.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">ReportService</span> {
+
+    <span class="kw">private</span> <span class="cls">NotificationService</span> notifier;
+
+    <span class="ann">@Autowired</span>  <span class="cmt">// Spring calls this after construction</span>
+    <span class="kw">public void</span> setNotificationService(<span class="cls">NotificationService</span> notifier) {
+        <span class="kw">this</span>.notifier = notifier;
+    }
+}</pre>
+      </div>
+
+      <h3>3. Field Injection (Avoid in Production)</h3>
+      <p>Spring injects directly into a field using <code>@Autowired</code>. While concise, this approach hides dependencies, breaks immutability, and makes unit testing harder.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java – avoid this style in production code</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">ProductService</span> {
+
+    <span class="ann">@Autowired</span>  <span class="cmt">// Works but hides the dependency</span>
+    <span class="kw">private</span> <span class="cls">ProductRepository</span> productRepo;
+}</pre>
+      </div>
+
+      <h3>Qualifying Beans — @Qualifier</h3>
+      <p>When Spring finds multiple beans of the same type, injection becomes ambiguous. Use <code>@Qualifier</code> to specify exactly which one you want:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Component</span>(<span class="str">"stripeGateway"</span>)
+<span class="kw">public class</span> <span class="cls">StripeGateway</span> <span class="kw">implements</span> <span class="cls">PaymentGateway</span> { ... }
+
+<span class="ann">@Component</span>(<span class="str">"paypalGateway"</span>)
+<span class="kw">public class</span> <span class="cls">PayPalGateway</span> <span class="kw">implements</span> <span class="cls">PaymentGateway</span> { ... }
+
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">CheckoutService</span> {
+
+    <span class="kw">private final</span> <span class="cls">PaymentGateway</span> gateway;
+
+    <span class="kw">public</span> <span class="cls">CheckoutService</span>(<span class="ann">@Qualifier</span>(<span class="str">"stripeGateway"</span>) <span class="cls">PaymentGateway</span> gateway) {
+        <span class="kw">this</span>.gateway = gateway;
+    }
+}</pre>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('ioc')"><span class="nav-dir">← Previous</span><span class="nav-title">IoC Container</span></button>
+      <button class="page-nav-btn" onclick="showPage('beans')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Spring Beans</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ BEANS ═══ -->
+  <div id="page-beans" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Core <span>›</span> Spring Beans</div>
+    <div class="content-card">
+      <h2>Spring Beans — Lifecycle & Scopes</h2>
+      <p>A <strong>Spring Bean</strong> is any object that the Spring IoC container manages. Beans are the building blocks of a Spring application — every service, repository, and controller you write is a bean under the hood.</p>
+
+      <h3>Declaring Beans</h3>
+      <p>There are three ways to declare a bean:</p>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java – stereotype annotations</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Component</span>   <span class="cmt">// Generic Spring-managed component</span>
+<span class="ann">@Service</span>     <span class="cmt">// Business logic layer (semantic alias of @Component)</span>
+<span class="ann">@Repository</span>  <span class="cmt">// Data access layer (also translates DB exceptions)</span>
+<span class="ann">@Controller</span>  <span class="cmt">// Web MVC controller</span>
+<span class="ann">@RestController</span> <span class="cmt">// @Controller + @ResponseBody combined</span></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java – @Bean in a @Configuration class</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Configuration</span>
+<span class="kw">public class</span> <span class="cls">InfraConfig</span> {
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">DataSource</span> dataSource() {
+        <span class="cls">HikariDataSource</span> ds = <span class="kw">new</span> <span class="cls">HikariDataSource</span>();
+        ds.setJdbcUrl(<span class="str">"jdbc:postgresql://localhost:5432/mydb"</span>);
+        ds.setUsername(<span class="str">"postgres"</span>);
+        ds.setPassword(<span class="str">"secret"</span>);
+        <span class="kw">return</span> ds;
+    }
+}</pre>
+      </div>
+
+      <h3>Bean Scopes</h3>
+      <p>Spring controls how many instances of a bean exist through <em>scopes</em>:</p>
+      <ul>
+        <li><strong>singleton</strong> (default): One instance per Spring container. Shared across the whole application.</li>
+        <li><strong>prototype</strong>: A new instance is created every time the bean is requested.</li>
+        <li><strong>request</strong>: One instance per HTTP request (web apps only).</li>
+        <li><strong>session</strong>: One instance per HTTP session (web apps only).</li>
+        <li><strong>application</strong>: One instance per ServletContext (entire web app lifetime).</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Component</span>
+<span class="ann">@Scope</span>(<span class="str">"prototype"</span>)  <span class="cmt">// New instance every time</span>
+<span class="kw">public class</span> <span class="cls">TaskWorker</span> {
+    <span class="kw">private final</span> <span class="cls">String</span> workerId = <span class="cls">UUID</span>.randomUUID().toString();
+}</pre>
+      </div>
+
+      <h3>Bean Lifecycle Hooks</h3>
+      <p>You can tap into a bean's lifecycle to run code right after construction or just before destruction:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">CacheManager</span> {
+
+    <span class="ann">@PostConstruct</span>  <span class="cmt">// Called after DI is complete</span>
+    <span class="kw">public void</span> init() {
+        System.out.println(<span class="str">"Cache warming up..."</span>);
+        <span class="cmt">// load data into cache</span>
+    }
+
+    <span class="ann">@PreDestroy</span>  <span class="cmt">// Called before the container shuts down</span>
+    <span class="kw">public void</span> cleanup() {
+        System.out.println(<span class="str">"Flushing cache..."</span>);
+        <span class="cmt">// release resources</span>
+    }
+}</pre>
+      </div>
+
+      <div class="info-box warning">
+        <strong>⚠️ Prototype Scope Gotcha</strong>
+        Spring does NOT call <code>@PreDestroy</code> on prototype-scoped beans. You are responsible for cleanup when the bean goes out of scope.
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('di')"><span class="nav-dir">← Previous</span><span class="nav-title">Dependency Injection</span></button>
+      <button class="page-nav-btn" onclick="showPage('aop')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">AOP</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ AOP ═══ -->
+  <div id="page-aop" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Core <span>›</span> AOP</div>
+    <div class="content-card">
+      <h2>Aspect-Oriented Programming</h2>
+      <p>Aspect-Oriented Programming (AOP) solves the problem of <em>cross-cutting concerns</em> — functionality like logging, security, transaction management, and performance monitoring that cuts across many layers of your application and would otherwise be duplicated everywhere.</p>
+
+      <h3>Core Terminology</h3>
+      <ul>
+        <li><strong>Aspect:</strong> A module that encapsulates a cross-cutting concern (e.g., a logging aspect)</li>
+        <li><strong>Join Point:</strong> A point in execution where an aspect can be applied — in Spring, this is always a method execution</li>
+        <li><strong>Pointcut:</strong> An expression that matches one or more join points (which methods the aspect applies to)</li>
+        <li><strong>Advice:</strong> The actual code that runs at a matched join point (before, after, or around)</li>
+        <li><strong>Weaving:</strong> The process of applying aspects to target objects — Spring does this at runtime using proxies</li>
+      </ul>
+
+      <h3>Types of Advice</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Aspect</span>
+<span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">LoggingAspect</span> {
+
+    <span class="cmt">// Matches all methods in com.example.service package</span>
+    <span class="kw">private static final</span> <span class="cls">String</span> SERVICE_POINTCUT =
+        <span class="str">"execution(* com.example.service.*.*(..))"</span>;
+
+    <span class="ann">@Before</span>(<span class="str">"execution(* com.example.service.*.*(..))"</span>)
+    <span class="kw">public void</span> logBefore(<span class="cls">JoinPoint</span> jp) {
+        System.out.println(<span class="str">"Calling: "</span> + jp.getSignature().getName());
+    }
+
+    <span class="ann">@AfterReturning</span>(pointcut = SERVICE_POINTCUT, returning = <span class="str">"result"</span>)
+    <span class="kw">public void</span> logAfter(<span class="cls">JoinPoint</span> jp, <span class="cls">Object</span> result) {
+        System.out.println(<span class="str">"Returned: "</span> + result);
+    }
+
+    <span class="ann">@Around</span>(<span class="str">"@annotation(com.example.annotation.Timed)"</span>)
+    <span class="kw">public</span> <span class="cls">Object</span> measureTime(<span class="cls">ProceedingJoinPoint</span> pjp) <span class="kw">throws</span> <span class="cls">Throwable</span> {
+        <span class="kw">long</span> start = <span class="cls">System</span>.currentTimeMillis();
+        <span class="cls">Object</span> result = pjp.proceed(); <span class="cmt">// execute the actual method</span>
+        <span class="kw">long</span> elapsed = <span class="cls">System</span>.currentTimeMillis() - start;
+        System.out.printf(<span class="str">"Method took %d ms%n"</span>, elapsed);
+        <span class="kw">return</span> result;
+    }
+
+    <span class="ann">@AfterThrowing</span>(pointcut = SERVICE_POINTCUT, throwing = <span class="str">"ex"</span>)
+    <span class="kw">public void</span> logError(<span class="cls">Exception</span> ex) {
+        System.err.println(<span class="str">"Exception caught: "</span> + ex.getMessage());
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <strong>🔮 Real-world AOP Uses in Spring</strong>
+        Spring uses AOP internally for <code>@Transactional</code>, <code>@Cacheable</code>, <code>@Async</code>, and <code>@Secured</code>. When you annotate a method with <code>@Transactional</code>, Spring wraps it in an around advice that starts a transaction before the method and commits or rolls back after.
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('beans')"><span class="nav-dir">← Previous</span><span class="nav-title">Spring Beans</span></button>
+      <button class="page-nav-btn" onclick="showPage('mvc-intro')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Spring MVC</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ MVC INTRO ═══ -->
+  <div id="page-mvc-intro" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring MVC <span>›</span> MVC Architecture</div>
+    <div class="content-card">
+      <h2>Spring MVC Architecture</h2>
+      <p>Spring MVC is Spring's web framework, built on the Model-View-Controller design pattern. At its center is the <code>DispatcherServlet</code> — a single front controller that intercepts all incoming HTTP requests and delegates them to the appropriate handler.</p>
+
+      <h3>Request Lifecycle in Spring MVC</h3>
+      <ol>
+        <li>A browser or client sends an HTTP request to your server</li>
+        <li><code>DispatcherServlet</code> receives the request — it's registered to handle all URLs (<code>/</code>)</li>
+        <li>It consults <code>HandlerMapping</code> to find the correct controller method for this URL</li>
+        <li>The controller method executes, calls services, and returns a <code>ModelAndView</code> or a response body</li>
+        <li>For traditional MVC: <code>ViewResolver</code> finds the correct template and renders it</li>
+        <li>For REST: the return value is serialized to JSON/XML and written to the response</li>
+      </ol>
+
+      <h3>Configuring DispatcherServlet</h3>
+      <p>In Spring Boot, <code>DispatcherServlet</code> is auto-configured. In vanilla Spring MVC, you configure it in your application initializer:</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java – Java-based web config</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">public class</span> <span class="cls">WebAppInitializer</span>
+    <span class="kw">extends</span> <span class="cls">AbstractAnnotationConfigDispatcherServletInitializer</span> {
+
+    <span class="ann">@Override</span>
+    <span class="kw">protected</span> <span class="cls">Class</span>[] getRootConfigClasses() {
+        <span class="kw">return new</span> <span class="cls">Class</span>[] { <span class="cls">RootConfig</span>.<span class="kw">class</span> };
+    }
+
+    <span class="ann">@Override</span>
+    <span class="kw">protected</span> <span class="cls">Class</span>[] getServletConfigClasses() {
+        <span class="kw">return new</span> <span class="cls">Class</span>[] { <span class="cls">WebConfig</span>.<span class="kw">class</span> };
+    }
+
+    <span class="ann">@Override</span>
+    <span class="kw">protected</span> <span class="cls">String</span>[] getServletMappings() {
+        <span class="kw">return new</span> <span class="cls">String</span>[] { <span class="str">"/"</span> };  <span class="cmt">// handle all requests</span>
+    }
+}</pre>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('aop')"><span class="nav-dir">← Previous</span><span class="nav-title">AOP</span></button>
+      <button class="page-nav-btn" onclick="showPage('rest')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">REST APIs</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ REST ═══ -->
+  <div id="page-rest" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring MVC <span>›</span> REST APIs</div>
+    <div class="content-card">
+      <h2>Building REST APIs with Spring</h2>
+      <p>Spring MVC makes building RESTful web services straightforward. <code>@RestController</code> combines <code>@Controller</code> and <code>@ResponseBody</code>, so every method return value is serialized directly to the HTTP response body — typically as JSON using Jackson.</p>
+
+      <h3>A Complete CRUD REST Controller</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@RestController</span>
+<span class="ann">@RequestMapping</span>(<span class="str">"/api/products"</span>)
+<span class="kw">public class</span> <span class="cls">ProductController</span> {
+
+    <span class="kw">private final</span> <span class="cls">ProductService</span> productService;
+
+    <span class="kw">public</span> <span class="cls">ProductController</span>(<span class="cls">ProductService</span> productService) {
+        <span class="kw">this</span>.productService = productService;
+    }
+
+    <span class="cmt">// GET /api/products — list all products</span>
+    <span class="ann">@GetMapping</span>
+    <span class="kw">public</span> <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; getAllProducts() {
+        <span class="kw">return</span> productService.findAll();
+    }
+
+    <span class="cmt">// GET /api/products/{id} — get one product</span>
+    <span class="ann">@GetMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; getProduct(<span class="ann">@PathVariable</span> <span class="cls">Long</span> id) {
+        <span class="kw">return</span> productService.findById(id)
+            .map(<span class="cls">ResponseEntity</span>::ok)
+            .orElse(<span class="cls">ResponseEntity</span>.notFound().build());
+    }
+
+    <span class="cmt">// POST /api/products — create a new product</span>
+    <span class="ann">@PostMapping</span>
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Product</span>&gt; createProduct(
+            <span class="ann">@Valid</span> <span class="ann">@RequestBody</span> <span class="cls">ProductRequest</span> req) {
+
+        <span class="cls">Product</span> created = productService.create(req);
+        <span class="cls">URI</span> location = <span class="cls">URI</span>.create(<span class="str">"/api/products/"</span> + created.getId());
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.created(location).body(created);
+    }
+
+    <span class="cmt">// PUT /api/products/{id} — full update</span>
+    <span class="ann">@PutMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> <span class="cls">Product</span> updateProduct(<span class="ann">@PathVariable</span> <span class="cls">Long</span> id,
+                                   <span class="ann">@Valid</span> <span class="ann">@RequestBody</span> <span class="cls">ProductRequest</span> req) {
+        <span class="kw">return</span> productService.update(id, req);
+    }
+
+    <span class="cmt">// DELETE /api/products/{id} — remove product</span>
+    <span class="ann">@DeleteMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">Void</span>&gt; deleteProduct(<span class="ann">@PathVariable</span> <span class="cls">Long</span> id) {
+        productService.delete(id);
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.noContent().build();
+    }
+}</pre>
+      </div>
+
+      <h3>Global Exception Handling</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@RestControllerAdvice</span>
+<span class="kw">public class</span> <span class="cls">GlobalExceptionHandler</span> {
+
+    <span class="ann">@ExceptionHandler</span>(<span class="cls">ResourceNotFoundException</span>.<span class="kw">class</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">ErrorResponse</span>&gt; handleNotFound(<span class="cls">ResourceNotFoundException</span> ex) {
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>
+            .status(<span class="cls">HttpStatus</span>.NOT_FOUND)
+            .body(<span class="kw">new</span> <span class="cls">ErrorResponse</span>(<span class="str">"NOT_FOUND"</span>, ex.getMessage()));
+    }
+
+    <span class="ann">@ExceptionHandler</span>(<span class="cls">MethodArgumentNotValidException</span>.<span class="kw">class</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">ErrorResponse</span>&gt; handleValidation(
+            <span class="cls">MethodArgumentNotValidException</span> ex) {
+
+        <span class="cls">String</span> msg = ex.getBindingResult().getFieldErrors().stream()
+            .map(e -&gt; e.getField() + <span class="str">": "</span> + e.getDefaultMessage())
+            .collect(<span class="cls">Collectors</span>.joining(<span class="str">", "</span>));
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.badRequest()
+            .body(<span class="kw">new</span> <span class="cls">ErrorResponse</span>(<span class="str">"VALIDATION_ERROR"</span>, msg));
+    }
+}</pre>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('mvc-intro')"><span class="nav-dir">← Previous</span><span class="nav-title">MVC Architecture</span></button>
+      <button class="page-nav-btn" onclick="showPage('jpa')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Spring Data JPA</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ JPA ═══ -->
+  <div id="page-jpa" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Data <span>›</span> Spring Data JPA</div>
+    <div class="content-card">
+      <h2>Spring Data JPA</h2>
+      <p>Spring Data JPA eliminates boilerplate database code by providing repository abstractions. You define an interface — Spring generates the implementation at runtime, including all standard CRUD operations and support for custom queries.</p>
+
+      <h3>Defining a JPA Entity</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Entity</span>
+<span class="ann">@Table</span>(name = <span class="str">"products"</span>)
+<span class="kw">public class</span> <span class="cls">Product</span> {
+
+    <span class="ann">@Id</span>
+    <span class="ann">@GeneratedValue</span>(strategy = <span class="cls">GenerationType</span>.IDENTITY)
+    <span class="kw">private</span> <span class="cls">Long</span> id;
+
+    <span class="ann">@Column</span>(nullable = <span class="kw">false</span>, length = <span class="num">200</span>)
+    <span class="kw">private</span> <span class="cls">String</span> name;
+
+    <span class="ann">@Column</span>(precision = <span class="num">10</span>, scale = <span class="num">2</span>)
+    <span class="kw">private</span> <span class="cls">BigDecimal</span> price;
+
+    <span class="ann">@ManyToOne</span>(fetch = <span class="cls">FetchType</span>.LAZY)
+    <span class="ann">@JoinColumn</span>(name = <span class="str">"category_id"</span>)
+    <span class="kw">private</span> <span class="cls">Category</span> category;
+
+    <span class="ann">@CreationTimestamp</span>
+    <span class="kw">private</span> <span class="cls">LocalDateTime</span> createdAt;
+
+    <span class="cmt">// getters and setters...</span>
+}</pre>
+      </div>
+
+      <h3>The Repository Interface</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">public interface</span> <span class="cls">ProductRepository</span>
+    <span class="kw">extends</span> <span class="cls">JpaRepository</span>&lt;<span class="cls">Product</span>, <span class="cls">Long</span>&gt; {
+
+    <span class="cmt">// Spring generates SQL: SELECT * FROM products WHERE name = ?</span>
+    <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; findByName(<span class="cls">String</span> name);
+
+    <span class="cmt">// WHERE price BETWEEN ? AND ?</span>
+    <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; findByPriceBetween(<span class="cls">BigDecimal</span> min, <span class="cls">BigDecimal</span> max);
+
+    <span class="cmt">// WHERE category.name = ? ORDER BY price ASC</span>
+    <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; findByCategoryNameOrderByPriceAsc(<span class="cls">String</span> category);
+
+    <span class="cmt">// Custom JPQL query</span>
+    <span class="ann">@Query</span>(<span class="str">"SELECT p FROM Product p WHERE p.price &gt; :minPrice AND p.category.name = :cat"</span>)
+    <span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; findPremiumByCategory(
+        <span class="ann">@Param</span>(<span class="str">"minPrice"</span>) <span class="cls">BigDecimal</span> minPrice,
+        <span class="ann">@Param</span>(<span class="str">"cat"</span>) <span class="cls">String</span> category
+    );
+
+    <span class="cmt">// Pagination support</span>
+    <span class="cls">Page</span>&lt;<span class="cls">Product</span>&gt; findByCategory_Name(<span class="cls">String</span> category, <span class="cls">Pageable</span> pageable);
+}</pre>
+      </div>
+
+      <div class="info-box warning">
+        <strong>⚠️ N+1 Query Problem</strong>
+        Never use <code>FetchType.EAGER</code> on collections. With LAZY loading, use JOIN FETCH in your JPQL queries when you need related data — this avoids loading N child records with N separate queries.
+      </div>
+
+      <h3>Pagination and Sorting</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="cmt">// In your service layer</span>
+<span class="cls">Pageable</span> pageable = <span class="cls">PageRequest</span>.of(
+    <span class="num">0</span>,                              <span class="cmt">// page number (0-indexed)</span>
+    <span class="num">20</span>,                             <span class="cmt">// page size</span>
+    <span class="cls">Sort</span>.by(<span class="str">"price"</span>).ascending()   <span class="cmt">// sort</span>
+);
+
+<span class="cls">Page</span>&lt;<span class="cls">Product</span>&gt; page = productRepository.findAll(pageable);
+<span class="kw">int</span> totalPages  = page.getTotalPages();
+<span class="kw">long</span> totalItems = page.getTotalElements();
+<span class="cls">List</span>&lt;<span class="cls">Product</span>&gt; content = page.getContent();</pre>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('rest')"><span class="nav-dir">← Previous</span><span class="nav-title">REST APIs</span></button>
+      <button class="page-nav-btn" onclick="showPage('security')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Spring Security</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ SECURITY ═══ -->
+  <div id="page-security" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Security <span>›</span> Security Basics</div>
+    <div class="content-card">
+      <h2>Spring Security Fundamentals</h2>
+      <p>Spring Security is a powerful and highly customizable authentication and authorization framework. It protects your application from common attacks (CSRF, session fixation, XSS) out of the box, while giving you full control over your security rules.</p>
+
+      <h3>How Spring Security Works</h3>
+      <p>Spring Security uses a chain of servlet <code>Filter</code>s that intercept every HTTP request before it reaches your controllers. Each filter handles a specific security concern — authentication, authorization, CSRF, CORS, and more.</p>
+
+      <h3>Modern Security Configuration (Spring Boot 3)</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Configuration</span>
+<span class="ann">@EnableWebSecurity</span>
+<span class="kw">public class</span> <span class="cls">SecurityConfig</span> {
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">SecurityFilterChain</span> filterChain(<span class="cls">HttpSecurity</span> http) <span class="kw">throws</span> <span class="cls">Exception</span> {
+        http
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers(<span class="str">"/api/auth/**"</span>).permitAll()
+                .requestMatchers(<span class="str">"/api/admin/**"</span>).hasRole(<span class="str">"ADMIN"</span>)
+                .requestMatchers(<span class="cls">HttpMethod</span>.GET, <span class="str">"/api/products/**"</span>).permitAll()
+                .anyRequest().authenticated()
+            )
+            .sessionManagement(s -&gt; s
+                .sessionCreationPolicy(<span class="cls">SessionCreationPolicy</span>.STATELESS)
+            )
+            .csrf(<span class="cls">AbstractHttpConfigurer</span>::disable) <span class="cmt">// for stateless REST</span>
+            .addFilterBefore(jwtFilter, <span class="cls">UsernamePasswordAuthenticationFilter</span>.<span class="kw">class</span>);
+        <span class="kw">return</span> http.build();
+    }
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">PasswordEncoder</span> passwordEncoder() {
+        <span class="kw">return new</span> <span class="cls">BCryptPasswordEncoder</span>(); <span class="cmt">// strength 10 by default</span>
+    }
+}</pre>
+      </div>
+
+      <h3>UserDetailsService — Loading User Data</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">CustomUserDetailsService</span> <span class="kw">implements</span> <span class="cls">UserDetailsService</span> {
+
+    <span class="kw">private final</span> <span class="cls">UserRepository</span> userRepository;
+
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> <span class="cls">UserDetails</span> loadUserByUsername(<span class="cls">String</span> email)
+            <span class="kw">throws</span> <span class="cls">UsernameNotFoundException</span> {
+        <span class="kw">return</span> userRepository.findByEmail(email)
+            .map(u -&gt; <span class="cls">User</span>.withUsername(u.getEmail())
+                .password(u.getPasswordHash())
+                .roles(u.getRole().name())
+                .build())
+            .orElseThrow(() -&gt; <span class="kw">new</span> <span class="cls">UsernameNotFoundException</span>(<span class="str">"User not found: "</span> + email));
+    }
+}</pre>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('jpa')"><span class="nav-dir">← Previous</span><span class="nav-title">Spring Data JPA</span></button>
+      <button class="page-nav-btn" onclick="showPage('boot-intro')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Spring Boot</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ BOOT INTRO ═══ -->
+  <div id="page-boot-intro" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Boot <span>›</span> Introduction</div>
+    <div class="content-card">
+      <h2>Introduction to Spring Boot</h2>
+      <p>Spring Boot is an opinionated framework built on top of Spring that eliminates the need for manual configuration. Where classic Spring required you to wire together dozens of beans, configure a servlet container, and manage XML or Java config, Spring Boot makes all these decisions automatically based on what's on your classpath.</p>
+
+      <h3>The Three Pillars of Spring Boot</h3>
+      <ul>
+        <li><strong>Auto-Configuration:</strong> Spring Boot detects what libraries you've added and configures them automatically. Add the JPA starter and it sets up a DataSource, EntityManagerFactory, and transaction manager — all without a single line of configuration code from you.</li>
+        <li><strong>Starters:</strong> Curated dependency bundles that bring in everything you need for a feature. <code>spring-boot-starter-web</code> gives you Spring MVC, Tomcat, Jackson, and validation in one dependency.</li>
+        <li><strong>Embedded Server:</strong> Spring Boot applications are self-contained JARs with Tomcat (or Jetty/Undertow) embedded. No more deploying WARs to an external application server — just run <code>java -jar myapp.jar</code>.</li>
+      </ul>
+
+      <h3>Your First Spring Boot Application</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@SpringBootApplication</span>  <span class="cmt">// Enables auto-config, component scan, and @Configuration</span>
+<span class="kw">public class</span> <span class="cls">MyApp</span> {
+    <span class="kw">public static void</span> main(<span class="cls">String</span>[] args) {
+        <span class="cls">SpringApplication</span>.run(<span class="cls">MyApp</span>.<span class="kw">class</span>, args);
+    }
+}
+
+<span class="cmt">// That's it! Spring Boot starts Tomcat on port 8080</span>
+<span class="cmt">// and configures everything based on your dependencies.</span>
+
+<span class="ann">@RestController</span>
+<span class="kw">public class</span> <span class="cls">HelloController</span> {
+
+    <span class="ann">@GetMapping</span>(<span class="str">"/"</span>)
+    <span class="kw">public</span> <span class="cls">String</span> hello() {
+        <span class="kw">return</span> <span class="str">"Hello from Spring Boot!"</span>;
+    }
+}</pre>
+      </div>
+
+      <h3>application.properties — Externalizing Configuration</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">properties</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="cmt"># Server</span>
+server.port=8080
+server.servlet.context-path=/api
+
+<span class="cmt"># Database</span>
+spring.datasource.url=jdbc:postgresql://localhost:5432/mydb
+spring.datasource.username=postgres
+spring.datasource.password=secret
+
+<span class="cmt"># JPA</span>
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+<span class="cmt"># Logging</span>
+logging.level.com.example=DEBUG
+logging.level.org.springframework.web=INFO</pre>
+      </div>
+
+      <div class="info-box note">
+        <strong>💡 Profiles for Different Environments</strong>
+        Use <code>application-dev.properties</code>, <code>application-prod.properties</code> etc. for environment-specific config. Activate a profile with <code>--spring.profiles.active=prod</code> or the <code>SPRING_PROFILES_ACTIVE</code> environment variable.
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('security')"><span class="nav-dir">← Previous</span><span class="nav-title">Spring Security</span></button>
+      <button class="page-nav-btn" onclick="showPage('actuator')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Actuator</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ ACTUATOR ═══ -->
+  <div id="page-actuator" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Boot <span>›</span> Actuator & Monitoring</div>
+    <div class="content-card">
+      <h2>Spring Boot Actuator</h2>
+      <p>Spring Boot Actuator adds production-ready features to your application with zero configuration. It exposes HTTP endpoints that reveal the internal state of your running application — health, metrics, environment, beans, thread dumps, and more.</p>
+
+      <h3>Adding Actuator</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">xml – pom.xml</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">&lt;dependency&gt;</span>
+    <span class="kw">&lt;groupId&gt;</span>org.springframework.boot<span class="kw">&lt;/groupId&gt;</span>
+    <span class="kw">&lt;artifactId&gt;</span>spring-boot-starter-actuator<span class="kw">&lt;/artifactId&gt;</span>
+<span class="kw">&lt;/dependency&gt;</span></pre>
+      </div>
+
+      <h3>Key Endpoints</h3>
+      <ul>
+        <li><strong>/actuator/health:</strong> Shows application health — UP, DOWN, or degraded. Includes database, disk space, and custom health indicators.</li>
+        <li><strong>/actuator/metrics:</strong> JVM metrics, HTTP request statistics, custom business metrics (via Micrometer)</li>
+        <li><strong>/actuator/env:</strong> Full environment — all properties, profiles, and system variables</li>
+        <li><strong>/actuator/beans:</strong> Lists every bean in the container and its dependencies</li>
+        <li><strong>/actuator/httptrace:</strong> Last 100 HTTP request/response pairs</li>
+        <li><strong>/actuator/loggers:</strong> View and dynamically change log levels at runtime</li>
+      </ul>
+
+      <h3>Configuring Actuator Exposure</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">properties</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="cmt"># Expose specific endpoints (never expose all in production)</span>
+management.endpoints.web.exposure.include=health,metrics,info,loggers
+management.endpoints.web.base-path=/management
+
+<span class="cmt"># Show detailed health info (protect this in production)</span>
+management.endpoint.health.show-details=when-authorized
+
+<span class="cmt"># Liveness and Readiness probes for Kubernetes</span>
+management.endpoint.health.probes.enabled=true</pre>
+      </div>
+
+      <h3>Custom Health Indicator</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">ExternalApiHealthIndicator</span> <span class="kw">implements</span> <span class="cls">HealthIndicator</span> {
+
+    <span class="kw">private final</span> <span class="cls">RestTemplate</span> restTemplate;
+
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> <span class="cls">Health</span> health() {
+        <span class="kw">try</span> {
+            restTemplate.getForEntity(<span class="str">"https://payment-api/ping"</span>, <span class="cls">String</span>.<span class="kw">class</span>);
+            <span class="kw">return</span> <span class="cls">Health</span>.up()
+                .withDetail(<span class="str">"payment-api"</span>, <span class="str">"reachable"</span>).build();
+        } <span class="kw">catch</span> (<span class="cls">Exception</span> e) {
+            <span class="kw">return</span> <span class="cls">Health</span>.down()
+                .withDetail(<span class="str">"payment-api"</span>, e.getMessage()).build();
+        }
+    }
+}</pre>
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('boot-intro')"><span class="nav-dir">← Previous</span><span class="nav-title">Spring Boot Intro</span></button>
+      <button class="page-nav-btn" onclick="showPage('microservices')" style="text-align:right"><span class="nav-dir">Next →</span><span class="nav-title">Microservices</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ MICROSERVICES ═══ -->
+  <div id="page-microservices" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Boot <span>›</span> Microservices</div>
+    <div class="content-card">
+      <h2>Microservices with Spring Boot & Spring Cloud</h2>
+      <p>Microservices architecture decomposes a monolithic application into small, independently deployable services — each responsible for a specific business domain. Spring Boot and Spring Cloud provide a comprehensive toolkit for building and operating microservices at scale.</p>
+
+      <h3>Core Microservice Patterns</h3>
+      <ul>
+        <li><strong>Service Discovery (Eureka):</strong> Services register themselves and discover each other by name, not hardcoded IP. The Eureka server maintains a registry of all service instances.</li>
+        <li><strong>API Gateway (Spring Cloud Gateway):</strong> A single entry point for all client requests. Handles routing, load balancing, rate limiting, authentication, and circuit breaking.</li>
+        <li><strong>Config Server:</strong> Centralize configuration for all services in a Git repository. Services fetch their config at startup and refresh without restarting.</li>
+        <li><strong>Circuit Breaker (Resilience4j):</strong> Prevents cascade failures. If a downstream service is failing, the circuit opens and requests fail fast instead of queuing up.</li>
+      </ul>
+
+      <h3>Registering with Eureka</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">xml</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">&lt;dependency&gt;</span>
+    <span class="kw">&lt;groupId&gt;</span>org.springframework.cloud<span class="kw">&lt;/groupId&gt;</span>
+    <span class="kw">&lt;artifactId&gt;</span>spring-cloud-starter-netflix-eureka-client<span class="kw">&lt;/artifactId&gt;</span>
+<span class="kw">&lt;/dependency&gt;</span></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">properties – application.properties</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre>spring.application.name=order-service
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka</pre>
+      </div>
+
+      <h3>Resilience4j Circuit Breaker</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">java</span><button class="code-copy" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">OrderService</span> {
+
+    <span class="kw">private final</span> <span class="cls">InventoryClient</span> inventoryClient;
+
+    <span class="ann">@CircuitBreaker</span>(name = <span class="str">"inventory"</span>, fallbackMethod = <span class="str">"fallbackInventory"</span>)
+    <span class="ann">@Retry</span>(name = <span class="str">"inventory"</span>)
+    <span class="kw">public</span> <span class="cls">Boolean</span> checkStock(<span class="cls">String</span> sku, <span class="kw">int</span> qty) {
+        <span class="kw">return</span> inventoryClient.isInStock(sku, qty);
+    }
+
+    <span class="cmt">// Called when circuit is open or all retries exhausted</span>
+    <span class="kw">public</span> <span class="cls">Boolean</span> fallbackInventory(<span class="cls">String</span> sku, <span class="kw">int</span> qty, <span class="cls">Throwable</span> t) {
+        <span class="cmt">// Fail gracefully — assume in stock, let the next step verify</span>
+        log.warn(<span class="str">"Inventory service down. Degraded mode for SKU: {}"</span>, sku);
+        <span class="kw">return true</span>;
+    }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <strong>🏗️ Containerization</strong>
+        Spring Boot's build plugins can produce OCI-compliant container images directly: <code>./mvnw spring-boot:build-image</code>. This creates a production-ready Docker image using Buildpacks — no Dockerfile required.
+      </div>
+    </div>
+    <div class="page-nav">
+      <button class="page-nav-btn" onclick="showPage('actuator')"><span class="nav-dir">← Previous</span><span class="nav-title">Actuator</span></button>
+      <button class="page-nav-btn" onclick="showPage('home')" style="text-align:right"><span class="nav-dir">↩ Back to</span><span class="nav-title">Home</span></button>
+    </div>
+  </div>
+
+  <!-- Placeholder pages -->
+  <div id="page-context" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Core <span>›</span> Application Context</div>
+    <div class="content-card"><h2>Application Context</h2><p>Coming soon — check back shortly for this module.</p></div>
+  </div>
+  <div id="page-controllers" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring MVC <span>›</span> Controllers</div>
+    <div class="content-card"><h2>Controllers & Routing</h2><p>Coming soon — check back shortly for this module.</p></div>
+  </div>
+  <div id="page-validation" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring MVC <span>›</span> Validation</div>
+    <div class="content-card"><h2>Validation & Data Binding</h2><p>Coming soon — check back shortly for this module.</p></div>
+  </div>
+  <div id="page-jdbc" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Data <span>›</span> JDBC</div>
+    <div class="content-card"><h2>Spring JDBC</h2><p>Coming soon — check back shortly for this module.</p></div>
+  </div>
+  <div id="page-tx" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Data <span>›</span> Transactions</div>
+    <div class="content-card"><h2>Transaction Management</h2><p>Coming soon — check back shortly for this module.</p></div>
+  </div>
+  <div id="page-jwt" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Security <span>›</span> JWT</div>
+    <div class="content-card"><h2>JWT Authentication</h2><p>Coming soon — check back shortly for this module.</p></div>
+  </div>
+  <div id="page-autoconfigure" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Boot <span>›</span> Auto-Configuration</div>
+    <div class="content-card"><h2>Auto-Configuration Deep Dive</h2><p>Coming soon — check back shortly for this module.</p></div>
+  </div>
+  <div id="page-boot-rest" class="page">
+    <div class="breadcrumb">Home <span>›</span> Spring Boot <span>›</span> Building REST Apps</div>
+    <div class="content-card"><h2>Building REST Apps with Spring Boot</h2><p>Coming soon — check back shortly for this module.</p></div>
+  </div>
+
+</main>
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(a => a.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  const sideItems = document.querySelectorAll('.sidebar-item');
+  sideItems.forEach(item => {
+    if (item.getAttribute('onclick') && item.getAttribute('onclick').includes("'" + id + "'")) {
+      item.classList.add('active');
+    }
+  });
+  document.getElementById('main-content').scrollTop = 0;
+  window.scrollTo(0, 0);
+  if (window.innerWidth <= 768) closeSidebar();
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1800);
+  });
+}
+</script>
+</body>
+</html>
